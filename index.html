@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MerdekaBelajar AI — Generator Perangkat Pembelajaran Kurikulum Merdeka</title>
+  <meta name="description" content="Generator otomatis Perangkat Pembelajaran Kurikulum Merdeka berbasis AI. Hasilkan PROTA, PROSEM, ATP, Modul Ajar, LKPD, dan Penilaian Formatif hanya dengan memasukkan Capaian Pembelajaran." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated BG -->
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- ─── HEADER ─── -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="#">
+        <div class="logo-badge">🎓</div>
+        <div>
+          <div class="logo-name">MerdekaBelajar <span class="brand-ai">AI</span></div>
+          <div class="logo-tagline">Generator Perangkat Kurikulum Merdeka</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="api-badge" id="apiBadge">
+          <span class="api-dot" id="apiDot"></span>
+          <span id="apiLabel">API Belum Dikonfigurasi</span>
+        </div>
+        <button class="btn-header" id="btnOpenApi" aria-label="Buka pengaturan API Key">
+          <span>⚙️</span> API Key
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── API KEY MODAL ─── -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">⚙️ Konfigurasi API Key</h2>
+        <button class="modal-x" id="btnCloseModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-scroll">
+        <!-- Guide Section -->
+        <div class="guide-box">
+          <h3>📖 Panduan Mendapatkan API Key</h3>
+          <p class="guide-intro">Pilih layanan AI yang ingin Anda gunakan, lalu ikuti langkah-langkah berikut:</p>
+          <div class="guide-tabs" role="tablist">
+            <button class="gtab active" data-for="openai" role="tab" aria-selected="true">OpenAI</button>
+            <button class="gtab" data-for="gemini" role="tab" aria-selected="false">Gemini</button>
+            <button class="gtab" data-for="claude" role="tab" aria-selected="false">Claude</button>
+          </div>
+
+          <!-- OpenAI Guide -->
+          <div class="guide-panel active" id="guide-openai">
+            <div class="guide-chip">Direkomendasikan untuk pemula</div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Buka</strong>
+                <a href="https://platform.openai.com" target="_blank" rel="noopener">platform.openai.com</a>
+              </li>
+              <li>Klik <strong>Sign Up</strong> untuk daftar atau <strong>Log In</strong> jika sudah punya akun</li>
+              <li>Setelah masuk, klik ikon profil di kanan atas → pilih <strong>"API keys"</strong></li>
+              <li>Klik tombol <strong>"+ Create new secret key"</strong></li>
+              <li>Beri nama kunci, misal: <code>MerdekaBelajar</code>, lalu klik <strong>Create</strong></li>
+              <li>Salin kunci yang muncul (diawali <code>sk-...</code>) — <strong>kunci hanya tampil sekali!</strong></li>
+              <li>Tempel di kolom <em>API Key</em> di bawah dan klik <strong>Simpan</strong></li>
+            </ol>
+            <div class="guide-note">
+              💡 <strong>Biaya:</strong> OpenAI menggunakan sistem pay-per-use. GPT-4o Mini lebih hemat, GPT-4o lebih akurat. Topup saldo minimal $5 di menu <em>Billing</em>.
+            </div>
+          </div>
+
+          <!-- Gemini Guide -->
+          <div class="guide-panel" id="guide-gemini">
+            <div class="guide-chip guide-chip-green">Gratis dengan kuota besar</div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Buka</strong>
+                <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a>
+              </li>
+              <li>Masuk menggunakan <strong>akun Google</strong> Anda</li>
+              <li>Di panel kiri, klik <strong>"Get API key"</strong></li>
+              <li>Klik <strong>"Create API key"</strong> → pilih project atau buat project baru</li>
+              <li>Salin kunci yang dihasilkan (diawali <code>AIzaSy...</code>)</li>
+              <li>Tempel di kolom API Key di bawah dan pilih provider <strong>Google Gemini</strong></li>
+              <li>Klik <strong>Simpan</strong></li>
+            </ol>
+            <div class="guide-note">
+              💡 <strong>Gratis:</strong> Gemini 1.5 Flash tersedia gratis dengan rate limit 15 req/menit. Gemini 1.5 Pro lebih canggih namun perlu billing. Disarankan untuk penggunaan awal gunakan Flash.
+            </div>
+          </div>
+
+          <!-- Claude Guide -->
+          <div class="guide-panel" id="guide-claude">
+            <div class="guide-chip guide-chip-purple">Kualitas penulisan terbaik</div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Buka</strong>
+                <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>
+              </li>
+              <li>Klik <strong>Sign Up</strong> atau <strong>Login</strong> ke akun Anthropic Anda</li>
+              <li>Di dashboard, klik menu <strong>"API Keys"</strong> di sidebar kiri</li>
+              <li>Klik <strong>"Create Key"</strong> → beri nama, lalu klik <strong>Create</strong></li>
+              <li>Salin kunci yang muncul (diawali <code>sk-ant-...</code>)</li>
+              <li>Tempel di kolom API Key di bawah dan pilih provider <strong>Anthropic Claude</strong></li>
+              <li>Klik <strong>Simpan</strong></li>
+            </ol>
+            <div class="guide-note">
+              ⚠️ <strong>Catatan:</strong> Claude API dari browser memerlukan akun dengan saldo aktif. Jika terjadi error CORS, gunakan OpenAI atau Gemini sebagai alternatif.
+            </div>
+          </div>
+        </div>
+
+        <!-- Config Section -->
+        <div class="config-box">
+          <h3>🔑 Masukkan API Key Anda</h3>
+          <div class="fgroup">
+            <label for="selProvider">Provider AI</label>
+            <select id="selProvider" class="finput">
+              <option value="openai">OpenAI — GPT-4o</option>
+              <option value="openai-mini">OpenAI — GPT-4o Mini (Lebih Hemat)</option>
+              <option value="gemini-pro">Google Gemini — 1.5 Pro</option>
+              <option value="gemini-flash">Google Gemini — 1.5 Flash (Gratis)</option>
+              <option value="claude">Anthropic — Claude 3.5 Sonnet</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label for="inpApiKey">API Key</label>
+            <div class="key-wrap">
+              <input type="password" id="inpApiKey" class="finput" placeholder="Paste API Key Anda di sini…" autocomplete="off" spellcheck="false" />
+              <button class="eye-btn" id="btnEye" title="Tampilkan/sembunyikan">👁️</button>
+            </div>
+          </div>
+          <div class="security-note">
+            🔒 API Key <strong>hanya disimpan di browser Anda</strong> (localStorage) dan <strong>tidak pernah dikirim ke server kami</strong>. Komunikasi AI dilakukan langsung dari browser ke server provider.
+          </div>
+          <div class="modal-actions">
+            <button class="btn-test" id="btnTest">🔌 Test Koneksi</button>
+            <button class="btn-save-api" id="btnSaveApi">💾 Simpan API Key</button>
+          </div>
+          <div id="testResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN ─── -->
+  <main class="main">
+    <div class="container">
+
+      <!-- Hero Banner -->
+      <div class="hero">
+        <div class="hero-tag">✨ Powered by Artificial Intelligence</div>
+        <h1 class="hero-title">Generator Perangkat Pembelajaran<br /><span class="gradient-text">Kurikulum Merdeka</span></h1>
+        <p class="hero-desc">Cukup masukkan <strong>Capaian Pembelajaran</strong>, dapatkan 6 dokumen lengkap:<br />PROTA · PROSEM · ATP/Silabus · Modul Ajar · LKPD · Penilaian Formatif Harian</p>
+      </div>
+
+      <!-- STEP 1: Identitas -->
+      <section class="card" id="cardIdentitas">
+        <div class="card-head">
+          <div class="step-num">01</div>
+          <div>
+            <h2 class="card-title">Identitas Perangkat Pembelajaran</h2>
+            <p class="card-sub">Lengkapi data identitas sekolah dan guru penyusun</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="fgrid">
+            <div class="fgroup span-2">
+              <label for="namaSekolah">🏫 Nama Sekolah <span class="req">*</span></label>
+              <input type="text" id="namaSekolah" class="finput" placeholder="Contoh: SDN 01 Merdeka Belajar" maxlength="100" />
+            </div>
+
+            <div class="fgroup">
+              <label for="selKelas">📚 Kelas <span class="req">*</span></label>
+              <select id="selKelas" class="finput">
+                <option value="">— Pilih Kelas —</option>
+                <option value="1">Kelas 1</option>
+                <option value="2">Kelas 2</option>
+                <option value="3">Kelas 3</option>
+                <option value="4">Kelas 4</option>
+                <option value="5">Kelas 5</option>
+                <option value="6">Kelas 6</option>
+              </select>
+            </div>
+
+            <div class="fgroup">
+              <label for="inpFase">🎯 Fase</label>
+              <input type="text" id="inpFase" class="finput auto-fill" readonly placeholder="Otomatis terisi" tabindex="-1" />
+            </div>
+
+            <div class="fgroup">
+              <label for="selMapel">📖 Mata Pelajaran <span class="req">*</span></label>
+              <select id="selMapel" class="finput">
+                <option value="">— Pilih Mata Pelajaran —</option>
+                <optgroup label="Semua Kelas">
+                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                  <option value="Matematika">Matematika</option>
+                  <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                  <option value="Pendidikan Agama Islam dan Budi Pekerti">PAI &amp; Budi Pekerti</option>
+                  <option value="Pendidikan Jasmani, Olahraga, dan Kesehatan">PJOK</option>
+                  <option value="Seni Budaya">Seni Budaya</option>
+                  <option value="Bahasa Inggris">Bahasa Inggris</option>
+                </optgroup>
+                <optgroup label="Kelas 3–6">
+                  <option value="Ilmu Pengetahuan Alam dan Sosial (IPAS)">IPAS</option>
+                </optgroup>
+                <option value="Muatan Lokal">Muatan Lokal</option>
+              </select>
+            </div>
+
+            <div class="fgroup">
+              <label>📅 Semester <span class="req">*</span></label>
+              <div class="radio-row">
+                <label class="radio-card" for="sem1">
+                  <input type="radio" id="sem1" name="semester" value="1" />
+                  <span>Semester 1</span>
+                </label>
+                <label class="radio-card" for="sem2">
+                  <input type="radio" id="sem2" name="semester" value="2" />
+                  <span>Semester 2</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="fgroup">
+              <label for="tahunAjaran">🗓️ Tahun Ajaran <span class="req">*</span></label>
+              <input type="text" id="tahunAjaran" class="finput" placeholder="Contoh: 2025/2026" />
+            </div>
+
+            <div class="fgroup">
+              <label for="penyusun">👤 Nama Penyusun <span class="req">*</span></label>
+              <input type="text" id="penyusun" class="finput" placeholder="Nama lengkap guru" />
+            </div>
+
+            <div class="fgroup">
+              <label for="nip">🪪 NIP <span class="opt">(Opsional)</span></label>
+              <input type="text" id="nip" class="finput" placeholder="Nomor Induk Pegawai" maxlength="18" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Capaian Pembelajaran -->
+      <section class="card" id="cardCP">
+        <div class="card-head">
+          <div class="step-num">02</div>
+          <div>
+            <h2 class="card-title">Capaian Pembelajaran (CP)</h2>
+            <p class="card-sub">Paste teks CP dari dokumen resmi Kemendikbud — satu input untuk semua dokumen</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="fgroup">
+            <label for="cpText">Teks Capaian Pembelajaran <span class="req">*</span></label>
+            <textarea id="cpText" class="finput ftarea" rows="9"
+              placeholder="Paste atau ketik Capaian Pembelajaran di sini…&#10;&#10;Contoh (Matematika Kelas 4 Fase B):&#10;Pada akhir fase B, peserta didik dapat menunjukkan pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 10.000. Mereka dapat melakukan operasi penjumlahan dan pengurangan bilangan cacah sampai 1.000, dapat melakukan operasi perkalian dan pembagian bilangan cacah, dapat mengisi nilai yang belum diketahui dalam sebuah kalimat matematika..."></textarea>
+            <div class="char-count"><span id="cpCount">0</span> / 5000 karakter</div>
+          </div>
+          <div class="fgrid">
+            <div class="fgroup">
+              <label for="totalJP">⏱️ Total JP / Semester <span class="req">*</span></label>
+              <input type="number" id="totalJP" class="finput" placeholder="Contoh: 72" min="1" max="300" />
+            </div>
+            <div class="fgroup">
+              <label for="jmlPertemuan">🔄 Jumlah Pertemuan <span class="req">*</span></label>
+              <input type="number" id="jmlPertemuan" class="finput" placeholder="Contoh: 18" min="1" max="100" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERATE BUTTON -->
+      <div class="gen-section">
+        <button class="btn-generate" id="btnGenerate">
+          <span class="gen-icon">✨</span>
+          <span>Generate Perangkat Pembelajaran</span>
+          <span class="gen-arrow">→</span>
+        </button>
+        <p class="gen-hint">Menghasilkan 6 dokumen lengkap · Butuh 1–3 menit tergantung koneksi & provider</p>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="card progress-card" id="progressCard" style="display:none;">
+        <div class="prog-header">
+          <div class="prog-spinner" id="progSpinner">⚙️</div>
+          <div>
+            <div class="prog-title" id="progTitle">Memulai proses…</div>
+            <div class="prog-sub" id="progSub">Menghubungi AI provider</div>
+          </div>
+        </div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar" id="progBar" style="width:0%"></div>
+        </div>
+        <div class="prog-steps" id="progSteps">
+          <div class="pstep" data-key="prota">📅 PROTA</div>
+          <div class="pstep" data-key="prosem">📆 PROSEM</div>
+          <div class="pstep" data-key="atp">🗺️ ATP / Silabus</div>
+          <div class="pstep" data-key="modul">📖 Modul Ajar</div>
+          <div class="pstep" data-key="lkpd">📝 LKPD</div>
+          <div class="pstep" data-key="penilaian">📊 Penilaian Formatif</div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsWrap" style="display:none;">
+        <div class="results-header">
+          <div>
+            <h2 class="results-title">✅ Perangkat Pembelajaran Siap!</h2>
+            <p class="results-sub">Klik tab untuk melihat setiap dokumen. Edit jika diperlukan, lalu unduh.</p>
+          </div>
+          <button class="btn-dl-all" id="btnDlAll">⬇️ Unduh Semua (Word)</button>
+        </div>
+
+        <div class="doc-tabs" role="tablist" id="docTabs">
+          <button class="dtab active" data-doc="prota" role="tab">📅 PROTA</button>
+          <button class="dtab" data-doc="prosem" role="tab">📆 PROSEM</button>
+          <button class="dtab" data-doc="atp" role="tab">🗺️ ATP</button>
+          <button class="dtab" data-doc="modul" role="tab">📖 Modul Ajar</button>
+          <button class="dtab" data-doc="lkpd" role="tab">📝 LKPD</button>
+          <button class="dtab" data-doc="penilaian" role="tab">📊 Penilaian</button>
+        </div>
+
+        <div class="card viewer-card">
+          <div class="viewer-toolbar">
+            <span class="viewer-docname" id="viewerDocName">Program Tahunan (PROTA)</span>
+            <div class="viewer-actions">
+              <button class="btn-sm" id="btnRegen">🔄 Ulangi Generate</button>
+              <button class="btn-sm btn-primary" id="btnDlDoc">⬇️ Download Word</button>
+            </div>
+          </div>
+          <div class="viewer-body" id="viewerBody">
+            <!-- Rendered document content -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🎓 MerdekaBelajar AI</div>
+      <p>Sesuai Permendikbudristek &amp; Panduan Pembelajaran Mendalam (Deep Learning) Kemendikbud 2024</p>
+      <p class="footer-note">Data Anda tetap di browser · Tidak ada server yang menyimpan dokumen Anda</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
